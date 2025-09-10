@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAT ACV</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+    #header { display: flex; align-items: center; padding: 10px; background: #fff; border-bottom: 1px solid #ccc; }
+    #logo { width: 40px; height: 40px; background: red; color: white; font-weight: bold; font-size: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 10px; }
+    #chat { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; }
+    .message { padding: 10px 15px; margin: 5px 0; border-radius: 15px; max-width: 70%; }
+    .user { background: #007bff; color: white; align-self: flex-end; }
+    .bot { background: #e0e0e0; color: black; align-self: flex-start; }
+    #inputArea { display: flex; padding: 10px; background: #fff; border-top: 1px solid #ccc; }
+    #input { flex: 1; padding: 10px; border-radius: 15px; border: 1px solid #ccc; }
+    #sendBtn { margin-left: 10px; padding: 10px 15px; border: none; border-radius: 15px; background: #007bff; color: white; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="header">
+    <div id="logo">A</div>
+    <h2>CHAT ACV</h2>
+</div>
+
+<div id="chat"></div>
+<div id="inputArea">
+    <input type="text" id="input" placeholder="Escribe tu mensaje..." />
+    <button id="sendBtn">Enviar</button>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+
+function addMessage(text, isUser) {
+    const msg = document.createElement("div");
+    msg.className = "message " + (isUser ? "user" : "bot");
+    msg.textContent = text;
+    chat.appendChild(msg);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, true);
+    input.value = "";
+
+    // Aquí llamamos a nuestro backend (Replit, Vercel, Glitch) que hace la llamada a OpenAI
+    // Suponiendo que tu backend esté en https://mi-backend-chatacv.com/chat
+    try {
+        const response = await fetch("https://tu-backend.com/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: text })
+        });
+
+        const data = await response.json();
+        const botText = data.response;
+        addMessage(botText, false);
+        speak(botText);
+    } catch (err) {
+        addMessage("Error al conectar con la IA", false);
+    }
+}
+
+function speak(text) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "es-ES";
+    utterance.rate = 1;
+    speechSynthesis.speak(utterance);
+}
+
+sendBtn.addEventListener("click", sendMessage);
+input.addEventListener("keypress", e => { if(e.key === "Enter") sendMessage(); });
+</script>
+
+</body>
+</html>
